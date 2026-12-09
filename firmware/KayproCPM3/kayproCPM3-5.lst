@@ -1,0 +1,215 @@
+LISTING FOR LOGIC DESCRIPTION FILE: kayproCPM3-5.pld                 Page 1
+
+CUPL(WM): Universal Compiler for Programmable Logic
+Version 5.0a Serial# MW-10400000
+Copyright (c) 1983, 1998 Logical Devices, Inc.
+Created Mon Dec 07 16:11:42 2026
+
+  1:Name     KAYPRO_SRAM_CTRL_84X;
+  2:PartNo   01;
+  3:Date     12/07/2026;
+  4:Revision 31;
+  5:Designer WAC;
+  6:Company  Custom;
+  7:Assembly None;
+  8:Location None;
+  9:Device   f1504ispplcc44;
+ 10:PROPERTY ATMEL {foldback = on};
+ 11:
+ 12:/*********************************************************
+ 13: * FIXED INPUTS - LOCKED TO ORIGINAL 64K PCB LAYOUT
+ 14: *********************************************************/
+ 15:PIN 43 = CLK16;
+ 16:PIN 33 = MREQ_N;
+ 17:PIN 36 = WR_N;
+ 18:PIN 29 = BANK;
+ 19:PIN 25 = A15;
+ 20:PIN 34 = RD_N;
+ 21:PIN 31 = RESET_N;
+ 22:
+ 23:/* JTAG Programming Port */
+ 24:PIN 7  = TDI;
+ 25:PIN 13 = TMS;
+ 26:PIN 32 = TCK;
+ 27:PIN 38 = TDO;
+ 28:
+ 29:/*********************************************************
+ 30: * FIXED OUTPUTS - LOCKED TO ORIGINAL 64K PCB LAYOUT
+ 31: *********************************************************/
+ 32:PIN 8  = CLK4;
+ 33:PIN 6  = CLK2;
+ 34:PIN 5  = CLK1;
+ 35:PIN 4  = CLK4K8;
+ 36:PIN 24 = ROM_EN_N;
+ 37:PIN 26 = RAM_EN_N;
+ 38:PIN 40 = SRAM_A16;    /* AS6C4008 Pin 2 */
+ 39:PIN 27 = SRAM_WE_N;
+ 40:PIN 28 = SRAM_OE_N;
+ 41:PIN 9  = HEARTBEAT_LED;
+ 42:
+ 43:/*********************************************************
+ 44: * MMU INTERFACE & BODGE PINS (43 OF 44 PINS USED)
+ 45: *********************************************************/
+ 46:PIN 20 = IORQ_N;      /* Z80 Pin 20 */
+ 47:PIN 11 = SRAM_A17;    /* AS6C4008 Pin 30 */
+ 48:PIN 21 = SRAM_A18;    /* AS6C4008 Pin 1 */
+ 49:
+ 50:/* Port 0x3C-0x3F & 0x38-0x3B Address Lines */
+ 51:PIN 12 = A2;          /* Z80 Pin 32 */
+ 52:PIN 16 = A3;          /* Z80 Pin 33 */
+ 53:PIN 1  = A4;          /* Z80 Pin 34 */
+
+LISTING FOR LOGIC DESCRIPTION FILE: kayproCPM3-5.pld                 Page 2
+
+CUPL(WM): Universal Compiler for Programmable Logic
+Version 5.0a Serial# MW-10400000
+Copyright (c) 1983, 1998 Logical Devices, Inc.
+Created Mon Dec 07 16:11:42 2026
+
+ 54:PIN 2  = A5;          /* Z80 Pin 35 */
+ 55:PIN 14 = A6;          /* Z80 Pin 36 */
+ 56:PIN 44 = A7;          /* Z80 Pin 37 */
+ 57:
+ 58:/* Upper Address Lines for 0xE000 Common Page Check */
+ 59:PIN 37 = A13;         /* Z80 Pin 3 */
+ 60:PIN 39 = A14;         /* Z80 Pin 4 */
+ 61:
+ 62:/* Z80 Data Bus Sniffers (Low Nibble Only) */
+ 63:PIN 41 = D0;          /* Z80 Pin 14 */
+ 64:PIN 19 = D1;          /* Z80 Pin 15 */
+ 65:PIN 18 = D2;          /* Z80 Pin 12 */
+ 66:PIN 17 = D3;          /* Z80 Pin 8 */
+ 67:
+ 68:/*********************************************************
+ 69: * GLOBAL DEVICE CONSTANTS & PERFORMANCE SLEW CONTROLS
+ 70: *********************************************************/
+ 71:PROPERTY ATMEL {power = low};
+ 72:PROPERTY ATMEL {slew = CLK4 = slow};
+ 73:PROPERTY ATMEL {slew = CLK2 = slow};
+ 74:PROPERTY ATMEL {slew = CLK1 = slow};
+ 75:
+ 76:/*********************************************************
+ 77: * INTERNAL MACROCELLS & STORAGE REGISTER NODES
+ 78: *********************************************************/
+ 79:NODE [DIV0..3], [CNT0..11], [LEDCNT0..7];
+ 80:NODE [RDBANK0..2], [WRBANK0..2];
+ 81:
+ 82:[DIV0..3].ck    = CLK16;
+ 83:[CNT0..11].ck   = CLK16;
+ 84:[LEDCNT0..7].ck = CLK4K8;
+ 85:
+ 86:/* Clock Generation */
+ 87:DIV0.d = !DIV0;
+ 88:DIV1.d = DIV1 $ DIV0;
+ 89:DIV2.d = DIV2 $ (DIV1 & DIV0);
+ 90:DIV3.d = DIV3 $ (DIV2 & DIV1 & DIV0);
+ 91:
+ 92:CLK4 = DIV1;
+ 93:CLK2 = DIV2;
+ 94:CLK1 = DIV3;
+ 95:
+ 96:/* 4.8 kHz Keyboard Clock Divider */
+ 97:RST_C = (CNT11 & CNT10 & CNT8 & CNT2 & CNT0);
+ 98:CNT0.d  = !CNT0  & !RST_C;
+ 99:CNT1.d  = (CNT1  $ CNT0) & !RST_C;
+100:CNT2.d  = (CNT2  $ (CNT1  & CNT0)) & !RST_C;
+101:CNT3.d  = (CNT3  $ (CNT2  & CNT1  & CNT0)) & !RST_C;
+102:CNT4.d  = (CNT4  $ (CNT3  & CNT2  & CNT1  & CNT0)) & !RST_C;
+103:CNT5.d  = (CNT5  $ (CNT4  & CNT3  & CNT2  & CNT1  & CNT0)) & !RST_C;
+104:CNT6.d  = (CNT6  $ (CNT5  & CNT4  & CNT3  & CNT2  & CNT1  & CNT0)) & !RST_C;
+105:CNT7.d  = (CNT7  $ (CNT6  & CNT5  & CNT4  & CNT3  & CNT2  & CNT1  & CNT0)) & !RST_C;
+106:CNT8.d  = (CNT8  $ (CNT7  & CNT6  & CNT5  & CNT4  & CNT3  & CNT2  & CNT1  & CNT0)) & !RST_C;
+107:CNT9.d  = (CNT9  $ (CNT8  & CNT7  & CNT6  & CNT5  & CNT4  & CNT3  & CNT2  & CNT1  & CNT0)) & !RST_C;
+
+LISTING FOR LOGIC DESCRIPTION FILE: kayproCPM3-5.pld                 Page 3
+
+CUPL(WM): Universal Compiler for Programmable Logic
+Version 5.0a Serial# MW-10400000
+Copyright (c) 1983, 1998 Logical Devices, Inc.
+Created Mon Dec 07 16:11:42 2026
+
+108:CNT10.d = (CNT10 $ (CNT9  & CNT8  & CNT7  & CNT6  & CNT5  & CNT4  & CNT3  & CNT2  & CNT1  & CNT0)) & !RST_C;
+109:CNT11.d = (CNT11 $ (CNT10 & CNT9  & CNT8  & CNT7  & CNT6  & CNT5  & CNT4  & CNT3  & CNT2  & CNT1  & CNT0)) & !RST_C;
+110:
+111:CLK4K8 = CNT11;
+112:
+113:/* LED Heartbeat Generation */
+114:LEDCNT0.d = !LEDCNT0;
+115:LEDCNT1.d = LEDCNT1 $ LEDCNT0;
+116:LEDCNT2.d = LEDCNT2 $ (LEDCNT1 & LEDCNT0);
+117:LEDCNT3.d = LEDCNT3 $ (LEDCNT2 & LEDCNT1 & LEDCNT0);
+118:LEDCNT4.d = LEDCNT4 $ (LEDCNT3 & LEDCNT2 & LEDCNT1 & LEDCNT0);
+119:LEDCNT5.d = LEDCNT5 $ (LEDCNT4 & LEDCNT3 & LEDCNT2 & LEDCNT1 & LEDCNT0);
+120:LEDCNT6.d = LEDCNT6 $ (LEDCNT5 & LEDCNT4 & LEDCNT3 & LEDCNT2 & LEDCNT1 & LEDCNT0);
+121:LEDCNT7.d = LEDCNT7 $ (LEDCNT6 & LEDCNT5 & LEDCNT4 & LEDCNT3 & LEDCNT2 & LEDCNT1 & LEDCNT0);
+122:
+123:HEARTBEAT_LED = !LEDCNT7;
+124:
+125:/* ========================================================= */
+126:/* BASE MOTHERBOARD MEMORY DECODING CORES                    */
+127:/* ========================================================= */
+128:ROM_EN_N  = !(!MREQ_N & WR_N & BANK & !A15);
+129:RAM_EN_N  = !(!MREQ_N & (!BANK # A15));
+130:SRAM_WE_N = WR_N # RAM_EN_N # !ROM_EN_N # !RESET_N;
+131:SRAM_OE_N = RD_N # RAM_EN_N # !ROM_EN_N;
+132:
+133:/* ========================================================= */
+134:/* PORT 0x3F & 0x3B GLITCH-FREE REGISTER LATCH               */
+135:/* ========================================================= */
+136:PORT_SEL_3F = !A7 & !A6 & A5 & A4 & A3 & A2;
+137:PORT_SEL_3B = !A7 & !A6 & A5 & A4 & A3 & !A2;
+138:
+139:EN_3F = !IORQ_N & PORT_SEL_3F;
+140:EN_3B = !IORQ_N & PORT_SEL_3B;
+141:
+142:[RDBANK0..1].ck = WR_N;
+143:[WRBANK0..1].ck = WR_N;
+144:[RDBANK0..1].ar = !RESET_N;
+145:[WRBANK0..1].ar = !RESET_N;
+146:
+147:RDBANK2.ck = WR_N;
+148:WRBANK2.ck = WR_N;
+149:RDBANK2.ar = !RESET_N;
+150:WRBANK2.ar = !RESET_N;
+151:
+152:/* Hold current state unless EN_3F / EN_3B is active on rising edge of WR_N */
+153:RDBANK0.d = (EN_3F & D0) # (!EN_3F & RDBANK0);
+154:RDBANK1.d = (EN_3F & D1) # (!EN_3F & RDBANK1);
+155:WRBANK0.d = (EN_3F & D2) # (!EN_3F & WRBANK0);
+156:WRBANK1.d = (EN_3F & D3) # (!EN_3F & WRBANK1);
+157:
+158:RDBANK2.d = (EN_3B & D0) # (!EN_3B & RDBANK2);
+159:WRBANK2.d = (EN_3B & D1) # (!EN_3B & WRBANK2);
+160:
+161:/* ========================================================= */
+
+LISTING FOR LOGIC DESCRIPTION FILE: kayproCPM3-5.pld                 Page 4
+
+CUPL(WM): Universal Compiler for Programmable Logic
+Version 5.0a Serial# MW-10400000
+Copyright (c) 1983, 1998 Logical Devices, Inc.
+Created Mon Dec 07 16:11:42 2026
+
+162:/* STATIC COMMON PAGE COMPARATOR (0xE000 SPLIT / 56K BANKS)  */
+163:/* ========================================================= */
+164:BELOW_COMMON = !A15 # !A14 # !A13;
+165:
+166:/* ========================================================= */
+167:/* GLITCH-FREE BANK ADDRESS MUX (RDBANK ON READ, WRBANK ON WRITE) */
+168:/* ========================================================= */
+169:SRAM_A16 = (!BELOW_COMMON & A15) #
+170:           (BELOW_COMMON & !RD_N & RDBANK0) #
+171:           (BELOW_COMMON &  RD_N & WRBANK0);
+172:
+173:SRAM_A17 = (BELOW_COMMON & !RD_N & RDBANK1) #
+174:           (BELOW_COMMON &  RD_N & WRBANK1);
+175:
+176:SRAM_A18 = (BELOW_COMMON & !RD_N & RDBANK2) #
+177:           (BELOW_COMMON &  RD_N & WRBANK2);
+178:
+179:END;
+180:
+181:
+
+
+
