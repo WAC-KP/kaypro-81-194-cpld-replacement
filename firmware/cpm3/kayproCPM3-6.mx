@@ -1,0 +1,179 @@
+Name     KAYPRO_SRAM_CTRL_84X;
+PartNo   01;
+Date     12/15/2026;
+Revision 32;
+Designer WAC;
+Company  Custom;
+Assembly None;
+Location None;
+Device   f1504ispplcc44;
+PROPERTY ATMEL {foldback = on};
+
+/*********************************************************
+ * FIXED INPUTS - LOCKED TO ORIGINAL 64K PCB LAYOUT
+ *********************************************************/
+PIN 43 = CLK16;
+PIN 33 = MREQ_N;
+PIN 36 = WR_N;
+PIN 29 = BANK;
+PIN 25 = A15;
+PIN 34 = RD_N;
+PIN 31 = RESET_N;
+
+/* JTAG Programming Port */
+PIN 7  = TDI;
+PIN 13 = TMS;
+PIN 32 = TCK;
+PIN 38 = TDO;
+
+/*********************************************************
+ * FIXED OUTPUTS - LOCKED TO ORIGINAL 64K PCB LAYOUT
+ *********************************************************/
+PIN 8  = CLK4;
+PIN 6  = CLK2;
+PIN 5  = CLK1;
+PIN 4  = CLK4K8;
+PIN 24 = ROM_EN_N;
+PIN 26 = RAM_EN_N;
+PIN 40 = SRAM_A16;    /* AS6C4008 Pin 2 */
+PIN 27 = SRAM_WE_N;
+PIN 28 = SRAM_OE_N;
+PIN 9  = HEARTBEAT_LED;
+
+/*********************************************************
+ * MMU INTERFACE & BODGE PINS (43 OF 44 PINS USED)
+ *********************************************************/
+PIN 20 = IORQ_N;      /* Z80 Pin 20 */
+PIN 11 = SRAM_A17;    /* AS6C4008 Pin 30 */
+PIN 21 = SRAM_A18;    /* AS6C4008 Pin 1 */
+
+/* Port 0x3C-0x3F & 0x38-0x3B Address Lines */
+PIN 12 = A2;          /* Z80 Pin 32 */
+PIN 16 = A3;          /* Z80 Pin 33 */
+PIN 1  = A4;          /* Z80 Pin 34 */
+PIN 2  = A5;          /* Z80 Pin 35 */
+PIN 14 = A6;          /* Z80 Pin 36 */
+PIN 44 = A7;          /* Z80 Pin 37 */
+
+/* Upper Address Lines for 0xE000 Common Page Check */
+PIN 37 = A13;         /* Z80 Pin 3 */
+PIN 39 = A14;         /* Z80 Pin 4 */
+
+/* Z80 Data Bus Sniffers (Low Nibble Only) */
+PIN 41 = D0;          /* Z80 Pin 14 */
+PIN 19 = D1;          /* Z80 Pin 15 */
+PIN 18 = D2;          /* Z80 Pin 12 */
+PIN 17 = D3;          /* Z80 Pin 8 */
+
+/*********************************************************
+ * GLOBAL DEVICE CONSTANTS & PERFORMANCE SLEW CONTROLS
+ *********************************************************/
+PROPERTY ATMEL {power = low};
+PROPERTY ATMEL {slew = CLK4 = slow};
+PROPERTY ATMEL {slew = CLK2 = slow};
+PROPERTY ATMEL {slew = CLK1 = slow};
+
+/*********************************************************
+ * INTERNAL MACROCELLS & STORAGE REGISTER NODES
+ *********************************************************/
+NODE [DIV0..3], [CNT0..11], [LEDCNT0..7];
+NODE [RDBANK0..2], [WRBANK0..2];
+
+[DIV0..3].ck    = CLK16;
+[CNT0..11].ck   = CLK16;
+[LEDCNT0..7].ck = CLK4K8;
+
+/* Clock Generation */
+DIV0.d = !DIV0;
+DIV1.d = DIV1 $ DIV0;
+DIV2.d = DIV2 $ (DIV1 & DIV0);
+DIV3.d = DIV3 $ (DIV2 & DIV1 & DIV0);
+
+CLK4 = DIV1;
+CLK2 = DIV2;
+CLK1 = DIV3;
+
+/* 4.8 kHz Keyboard Clock Divider */
+RST_C = (CNT11 & CNT10 & CNT8 & CNT2 & CNT0);
+CNT0.d  = !CNT0  & !RST_C;
+CNT1.d  = (CNT1  $ CNT0) & !RST_C;
+CNT2.d  = (CNT2  $ (CNT1  & CNT0)) & !RST_C;
+CNT3.d  = (CNT3  $ (CNT2  & CNT1  & CNT0)) & !RST_C;
+CNT4.d  = (CNT4  $ (CNT3  & CNT2  & CNT1  & CNT0)) & !RST_C;
+CNT5.d  = (CNT5  $ (CNT4  & CNT3  & CNT2  & CNT1  & CNT0)) & !RST_C;
+CNT6.d  = (CNT6  $ (CNT5  & CNT4  & CNT3  & CNT2  & CNT1  & CNT0)) & !RST_C;
+CNT7.d  = (CNT7  $ (CNT6  & CNT5  & CNT4  & CNT3  & CNT2  & CNT1  & CNT0)) & !RST_C;
+CNT8.d  = (CNT8  $ (CNT7  & CNT6  & CNT5  & CNT4  & CNT3  & CNT2  & CNT1  & CNT0)) & !RST_C;
+CNT9.d  = (CNT9  $ (CNT8  & CNT7  & CNT6  & CNT5  & CNT4  & CNT3  & CNT2  & CNT1  & CNT0)) & !RST_C;
+CNT10.d = (CNT10 $ (CNT9  & CNT8  & CNT7  & CNT6  & CNT5  & CNT4  & CNT3  & CNT2  & CNT1  & CNT0)) & !RST_C;
+CNT11.d = (CNT11 $ (CNT10 & CNT9  & CNT8  & CNT7  & CNT6  & CNT5  & CNT4  & CNT3  & CNT2  & CNT1  & CNT0)) & !RST_C;
+
+CLK4K8 = CNT11;
+
+/* LED Heartbeat Generation */
+LEDCNT0.d = !LEDCNT0;
+LEDCNT1.d = LEDCNT1 $ LEDCNT0;
+LEDCNT2.d = LEDCNT2 $ (LEDCNT1 & LEDCNT0);
+LEDCNT3.d = LEDCNT3 $ (LEDCNT2 & LEDCNT1 & LEDCNT0);
+LEDCNT4.d = LEDCNT4 $ (LEDCNT3 & LEDCNT2 & LEDCNT1 & LEDCNT0);
+LEDCNT5.d = LEDCNT5 $ (LEDCNT4 & LEDCNT3 & LEDCNT2 & LEDCNT1 & LEDCNT0);
+LEDCNT6.d = LEDCNT6 $ (LEDCNT5 & LEDCNT4 & LEDCNT3 & LEDCNT2 & LEDCNT1 & LEDCNT0);
+LEDCNT7.d = LEDCNT7 $ (LEDCNT6 & LEDCNT5 & LEDCNT4 & LEDCNT3 & LEDCNT2 & LEDCNT1 & LEDCNT0);
+
+HEARTBEAT_LED = !LEDCNT7;
+
+/* ========================================================= */
+/* BASE MOTHERBOARD MEMORY DECODING CORES                    */
+/* ========================================================= */
+ROM_EN_N  = !(!MREQ_N & WR_N & BANK & !A15);
+RAM_EN_N  = !(!MREQ_N & (!BANK # A15));
+SRAM_WE_N = WR_N # RAM_EN_N # !ROM_EN_N # !RESET_N;
+SRAM_OE_N = RD_N # RAM_EN_N # !ROM_EN_N;
+
+/* ========================================================= */
+/* PORT 0x3F & 0x3B GLITCH-FREE REGISTER LATCH               */
+/* ========================================================= */
+PORT_SEL_3F = !A7 & !A6 & A5 & A4 & A3 & A2;
+PORT_SEL_3B = !A7 & !A6 & A5 & A4 & A3 & !A2;
+
+EN_3F = !IORQ_N & PORT_SEL_3F;
+EN_3B = !IORQ_N & PORT_SEL_3B;
+
+[RDBANK0..1].ck = WR_N;
+[WRBANK0..1].ck = WR_N;
+[RDBANK0..1].ar = !RESET_N;
+[WRBANK0..1].ar = !RESET_N;
+
+RDBANK2.ck = WR_N;
+WRBANK2.ck = WR_N;
+RDBANK2.ar = !RESET_N;
+WRBANK2.ar = !RESET_N;
+
+/* Hold current state unless EN_3F / EN_3B is active on rising edge of WR_N */
+RDBANK0.d = (EN_3F & D0) # (!EN_3F & RDBANK0);
+RDBANK1.d = (EN_3F & D1) # (!EN_3F & RDBANK1);
+WRBANK0.d = (EN_3F & D2) # (!EN_3F & WRBANK0);
+WRBANK1.d = (EN_3F & D3) # (!EN_3F & WRBANK1);
+
+RDBANK2.d = (EN_3B & D0) # (!EN_3B & RDBANK2);
+WRBANK2.d = (EN_3B & D1) # (!EN_3B & WRBANK2);
+
+/* ========================================================= */
+/* STATIC COMMON PAGE COMPARATOR (0xE000 SPLIT / 56K BANKS)  */
+/* ========================================================= */
+BELOW_COMMON = !A15 # !A14 # !A13;
+
+/* ========================================================= */
+/* GLITCH-FREE BANK ADDRESS MUX (COMMON PAGE = BANK 0)       */
+/* ========================================================= */
+SRAM_A16 = (BELOW_COMMON & !RD_N & RDBANK0) #
+           (BELOW_COMMON &  RD_N & WRBANK0);
+
+SRAM_A17 = (BELOW_COMMON & !RD_N & RDBANK1) #
+           (BELOW_COMMON &  RD_N & WRBANK1);
+
+SRAM_A18 = (BELOW_COMMON & !RD_N & RDBANK2) #
+           (BELOW_COMMON &  RD_N & WRBANK2);
+
+
+END;
